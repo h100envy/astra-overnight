@@ -1,94 +1,70 @@
-[English](README.md) | **中文**
+<p align="center">
+  <img src="assets/banner.svg" width="100%" alt="Astra Overnight — Architect, Implementer, Verifier, Reviewer">
+</p>
 
-![Astra Overnight：深色终端，四角色循环、24 小时期限和 272K 价格悬崖](assets/banner.svg)
+<p align="center">
+  <a href="README.md">English</a>　/　<b>中文</b>　 · 　<a href="https://x.com/h100envy/status/2132153545310736402">配置教程</a>　 · 　<a href="examples/PR_DESCRIPTION.md">示例 PR</a>　 · 　<a href="LICENSE">MIT</a>
+</p>
 
-# Astra Overnight
+**晚上交给 Astra 一个任务，早上逐项核对验证记录。** 这套工作流把改动拆成小块，在独立分支上提交。每次交接都会记录改了什么、用什么命令验证，以及哪些问题还需要你处理。
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-2f9e44)](LICENSE)
-![model: gpt-6.3-astra](https://img.shields.io/badge/model-gpt--6.3--astra-0d1117)
-![persistent: 24h](https://img.shields.io/badge/persistent-24h-1f6feb)
-![context: 1.05M in / 128K out](https://img.shields.io/badge/context-1.05M%20in%20%2F%20128K%20out-6e7681)
+| 24 小时 | 150 行改动 | 3 次尝试 | 600 行改动 |
+|:---|:---|:---|:---|
+| 运行期限 | 单个切片上限 | 失败后标记阻塞 | 超出后由人工审查 |
 
-Astra Overnight 是 [@h100envy](https://x.com/h100envy) 的文章 [I Turned GPT-6.3 Astra Into a 24-Hour Autonomous Dev Team (Full Setup)](https://x.com/h100envy/status/2132153545310736402) 的配套仓库，用来整份复制进你自己的项目。把这些文件放进仓库后，GPT-6.3 Astra（`gpt-6.3-astra`）会以四个角色——架构师、实现者、验证者、审查者——在持久模式里工作最多 24 小时，只在隔离分支上提交，并带有美元上限和 600 行 diff 上限。一个切片只有在 `EVIDENCE.md` 里写了命令、退出码和输出尾部之后，才算完成。
-
-[快速开始](#快速开始) · [你会得到什么](#你会得到什么) · [文件树](#文件树) · [循环](#四角色循环) · [规格](#规格) · [272K 悬崖](#272k-价格悬崖) · [护栏](#护栏) · [常见问题](#常见问题)
+[快速开始](#快速开始) · [角色循环](#四角色循环) · [成本模型](#272k-价格悬崖) · [护栏](#护栏) · [常见问题](#常见问题)
 
 ## 快速开始
 
-需要 Python 3.10 或更新版本。在仓库根目录执行。先在环境里导出 `OPENAI_API_KEY`（脚本只读这个环境变量，没有密钥参数）：
+选择[功能开发](tasks/feature-ship.md)、[测试加固](tasks/test-hardening.md)或[界面优化](tasks/ui-polish.md)模板。在 `TASK.md` 中写下可验证的验收条件。例如，同一 IP 的第 61 次请求是否返回 HTTP 429？
+
+### 在仓库中工作
+
+使用有权读写工作目录的编程客户端。在已安装工具包的干净仓库中创建工作树，首次运行时初始化交接文件。
 
 ```bash
-pip install -r requirements.txt
-cp tasks/feature-ship.md TASK.md
-python run_astra.py --task TASK.md --max-usd 25
+bash scripts/setup-worktree.sh
+cd ../astra-run
+cp -n templates/*.md .
 ```
 
-第三条命令之前先改 `TASK.md`。`--max-usd 25` 是你自己定的上限；估算金额超过它时，脚本会取消这次后台运行。不需要密钥、也不会调用 API 的预览：
+在**新工作树**中编辑 `TASK.md`。用 Codex 打开该目录，填写[主提示词](prompts/master-prompt.txt)中的 `GOAL` 和 `ACCEPTANCE`，然后启动持久会话。
+
+### 预览 API 请求
+
+在仓库根目录使用 Python 3.10+ 查看请求内容并估算示例成本。以下两条命令都无需密钥。
 
 ```bash
 python run_astra.py --dry-run
-```
-
-一次运行开始时，把 `templates/*.md` 复制到仓库根目录。这四个角色填写的就是这些空模板。启动前可以先算价格：
-
-```bash
 python scripts/cost_calc.py --input 271000 --output 8000
 ```
 
-## 你会得到什么
+> [!NOTE]
+> [API 启动器](run_astra.py) 发送 `AGENTS.md`、任务文本和时钟工具。它没有连接本地文件系统或终端。需要改代码、运行测试时，请使用上面的工作树流程。
 
-- `AGENTS.md` — 四角色循环、硬性限制和上下文规则。它是被缓存的前缀。多次运行之间保持字节完全一致。
-- `TASK.md` 和 `tasks/` — 三种任务：交付功能、加固测试、打磨 UI。`TASK.md` 的初始内容就是 `tasks/feature-ship.md` 的副本。
-- `templates/` — 空的 `PLAN`、`EVIDENCE`、`PROGRESS`、`BLOCKED`、`FOLLOWUPS` 和 `PR_DESCRIPTION`。运行前复制到仓库根目录。
-- `run_astra.py` — 持久模式启动器。期限 `24h`，托管时钟工具，不设置推理力度，`background=True`。每 60 秒轮询一次，用 `response.usage` 估算美元，并在超过 `--max-usd` 时取消。
-- `scripts/cost_calc.py` — 计算 N 个输入 / 缓存 / 输出 token 的费用，在输入超过 272K 时警告，并打印 271K 与 273K 的对照。
-- `guardrails/` — 提交前闸门、600 行 diff 上限、Codex 配置、命令白名单。
-- `scripts/setup-worktree.sh` — 执行 `git worktree add ../astra-run -b astra/<时间戳>` 并安装这些钩子。
-- `mcp.json` — filesystem、git、fetch、Playwright 和 sequential-thinking。把 `/path/to/your/repo` 换成你的路径。
-- `prompts/master-prompt.txt` — 在 Codex 里手动打开持久模式时的开场提示（∞ 按钮或 `/persistent`）。API 启动器不需要它：它把 `AGENTS.md` 作为 `instructions`，把任务文件作为 `input`。
-- `examples/` — 给一个小型 Express API 加速率限制的示例输出。
+<details>
+<summary><strong>发送付费 API 请求</strong></summary>
 
-## 文件树
+先在环境中设置 `OPENAI_API_KEY`。启动器每 60 秒轮询一次，根据返回的用量估算费用，超出预算时请求取消。在收到用量信息前，费用可能已超出预算。
 
+```bash
+pip install -r requirements.txt
+python run_astra.py --task TASK.md --max-usd 25
 ```
-.
-├── .gitignore
-├── AGENTS.md
-├── LICENSE
-├── README.md
-├── README.zh-CN.md
-├── TASK.md
-├── assets/
-│   └── banner.svg
-├── examples/
-│   ├── EVIDENCE.md
-│   ├── PR_DESCRIPTION.md
-│   └── TASK.md
-├── guardrails/
-│   ├── allowlist.txt
-│   ├── codex-config.toml
-│   ├── diff-cap.sh
-│   └── pre-commit
-├── mcp.json
-├── prompts/
-│   └── master-prompt.txt
-├── requirements.txt
-├── run_astra.py
-├── scripts/
-│   ├── cost_calc.py
-│   └── setup-worktree.sh
-├── tasks/
-│   ├── feature-ship.md
-│   ├── test-hardening.md
-│   └── ui-polish.md
-└── templates/
-    ├── BLOCKED.md
-    ├── EVIDENCE.md
-    ├── FOLLOWUPS.md
-    ├── PLAN.md
-    ├── PR_DESCRIPTION.md
-    └── PROGRESS.md
-```
+
+</details>
+
+## 早上审查什么
+
+[任务说明](examples/TASK.md) → [验证记录](examples/EVIDENCE.md) → [PR 描述](examples/PR_DESCRIPTION.md)
+
+下面用 Express 限流器演示审查流程。表格列出的是示例预期结果。
+
+| 验收条件 | 预期行为 |
+|---|---|
+| 同一 IP 第 61 次发送 POST | 返回 HTTP 429 和 `Retry-After` |
+| 健康检查端点收到 100 次请求 | 返回 HTTP 200 |
+| 另一个 IP 首次请求 | 独立计算 60 次请求额度 |
 
 ## 四角色循环
 
