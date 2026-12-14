@@ -87,33 +87,66 @@ Architect slices the work into diffs of at most 150 changed lines, each with one
 
 At 75% of the deadline, stop opening slices. Harden, re-run the suite, write the report. The clock tool is how the model sees that line.
 
-## Spec
+<details>
+<summary><strong>Kit contents</strong></summary>
 
-Figures are from OpenAI's launch materials, Dec 11, 2026. Benchmark scores are vendor-reported.
+- `AGENTS.md` — the four-role loop, the hard limits, and the context rules. This file is the cached prefix. Keep its bytes identical across runs.
+- `TASK.md` and `tasks/` — three task shapes: ship a feature, harden tests, polish UI. `TASK.md` starts as a copy of `tasks/feature-ship.md`.
+- `templates/` — empty `PLAN`, `EVIDENCE`, `PROGRESS`, `BLOCKED`, `FOLLOWUPS`, and `PR_DESCRIPTION`. Copy them to the repo root for a run.
+- `run_astra.py` — persistent-mode launcher. Deadline `24h`, hosted clock tool, reasoning effort left unset, `background=True`. Polls every 60 seconds, estimates dollars from `response.usage`, and cancels on `--max-usd`.
+- `scripts/cost_calc.py` — price N input / cached / output tokens, warn when input exceeds 272K, and print the 271K vs 273K example.
+- `guardrails/` — pre-commit gate, 600-line diff cap, Codex config, command allowlist.
+- `scripts/setup-worktree.sh` — `git worktree add ../astra-run -b astra/<timestamp>` and install those hooks.
+- `mcp.json` — filesystem, git, fetch, Playwright, and sequential-thinking. Replace `/path/to/your/repo`.
+- `prompts/master-prompt.txt` — the opener when you drive persistent mode in Codex by hand (the ∞ button or `/persistent`). The API launcher does not need it: it sends `AGENTS.md` as `instructions` and the task file as `input`.
+- `examples/` — example output for a rate limiter on a small Express API.
 
-| Item | Value |
-|------|--------|
-| API model id | `gpt-6.3-astra` |
-| OpenRouter id | `openai/gpt-6.3-astra` |
-| Context | 1.05M input / 128K max output |
-| Price per 1M, at or under 272K input | $8 input / $0.40 cached / $40 output |
-| Price per 1M, above 272K input | $16 input / $0.80 cached / $60 output, on the whole request |
-| Cache writes | $20 per 1M (30 min) or $40 per 1M (12h) |
-| Batch | 0.5× |
-| Fast | 2×. Skip it. |
-| Reasoning effort | `low`, `medium`, `high`, `xhigh`, `max`. Leave unset in persistent mode. |
-| Persistent mode (beta) | deadline `"24h"` (the only supported value), hosted clock tool, `background=True`, effort unset |
-| Removed | Pro mode and the Ultrafast tier |
-| Where it runs | ChatGPT and Codex on paid plans, and the paid API. Not the Free plan. |
-| Codex switch | the ∞ button, or `/persistent` |
-| Rate limit, Build | 5,000 RPM / 1M TPM |
-| Rate limit, Launch | 10,000 RPM / 4M TPM |
-| Rate limit, Grow | 15,000 RPM / 40M TPM |
-| Terminal-Bench 4.1 (vendor-reported) | 67.3% at $4.40/task, vs Fable 5.2 at 65.8% at $49.98 (11.4× cheaper) |
-| Hard open math (vendor-reported) | persistent mode 78.5%, vs 67.3% without it |
-| KernelGen 1P (vendor-reported) | persistent mode 76.5%, vs 60.8% without it |
+</details>
 
-OpenAI notes the model was "more likely to continue past warnings or take actions beyond what the user had asked." That is why the loop treats a warning, a failing check, or a permission prompt as a stop, logged in `BLOCKED.md`, and why the five guardrails below are part of the setup.
+<details>
+<summary><strong>Repository map</strong></summary>
+
+```
+.
+├── .gitignore
+├── AGENTS.md
+├── LICENSE
+├── README.md
+├── README.zh-CN.md
+├── TASK.md
+├── assets/
+│   └── banner.svg
+├── examples/
+│   ├── EVIDENCE.md
+│   ├── PR_DESCRIPTION.md
+│   └── TASK.md
+├── guardrails/
+│   ├── allowlist.txt
+│   ├── codex-config.toml
+│   ├── diff-cap.sh
+│   └── pre-commit
+├── mcp.json
+├── prompts/
+│   └── master-prompt.txt
+├── requirements.txt
+├── run_astra.py
+├── scripts/
+│   ├── cost_calc.py
+│   └── setup-worktree.sh
+├── tasks/
+│   ├── feature-ship.md
+│   ├── test-hardening.md
+│   └── ui-polish.md
+└── templates/
+    ├── BLOCKED.md
+    ├── EVIDENCE.md
+    ├── FOLLOWUPS.md
+    ├── PLAN.md
+    ├── PR_DESCRIPTION.md
+    └── PROGRESS.md
+```
+
+</details>
 
 ## The 272K cliff
 
@@ -141,6 +174,37 @@ Bill control, in the order that matters on a 24-hour run:
 4. **Cap output.** Max output is 128K tokens, at $40 per 1M, or $60 per 1M above the cliff. Ask for the diff and the evidence, not a rewrite of the repo.
 5. **Batch non-urgent work.** Batch is 0.5×. Pass `--batch` to `scripts/cost_calc.py` to see the number. The live launcher is a real-time persistent run, so it does not use Batch.
 6. **Skip Fast.** Fast is 2×. The launcher does not enable it. `scripts/cost_calc.py --fast` will price it and warn.
+
+<details>
+<summary><strong>Model reference and reported benchmarks</strong></summary>
+
+Figures are from OpenAI's launch materials, Dec 11, 2026. Benchmark scores are vendor-reported.
+
+| Item | Value |
+|------|--------|
+| API model id | `gpt-6.3-astra` |
+| OpenRouter id | `openai/gpt-6.3-astra` |
+| Context | 1.05M input / 128K max output |
+| Price per 1M, at or under 272K input | $8 input / $0.40 cached / $40 output |
+| Price per 1M, above 272K input | $16 input / $0.80 cached / $60 output, on the whole request |
+| Cache writes | $20 per 1M (30 min) or $40 per 1M (12h) |
+| Batch | 0.5× |
+| Fast | 2×. Skip it. |
+| Reasoning effort | `low`, `medium`, `high`, `xhigh`, `max`. Leave unset in persistent mode. |
+| Persistent mode (beta) | deadline `"24h"` (the only supported value), hosted clock tool, `background=True`, effort unset |
+| Removed | Pro mode and the Ultrafast tier |
+| Where it runs | ChatGPT and Codex on paid plans, and the paid API. Not the Free plan. |
+| Codex switch | the ∞ button, or `/persistent` |
+| Rate limit, Build | 5,000 RPM / 1M TPM |
+| Rate limit, Launch | 10,000 RPM / 4M TPM |
+| Rate limit, Grow | 15,000 RPM / 40M TPM |
+| Terminal-Bench 4.1 (vendor-reported) | 67.3% at $4.40/task, vs Fable 5.2 at 65.8% at $49.98 (11.4× cheaper) |
+| Hard open math (vendor-reported) | persistent mode 78.5%, vs 67.3% without it |
+| KernelGen 1P (vendor-reported) | persistent mode 76.5%, vs 60.8% without it |
+
+OpenAI notes the model was "more likely to continue past warnings or take actions beyond what the user had asked." That is why the loop treats a warning, a failing check, or a permission prompt as a stop, logged in `BLOCKED.md`, and why the five guardrails below are part of the setup.
+
+</details>
 
 ## Guardrails
 
@@ -176,9 +240,9 @@ Five layers. Use all of them on a machine that does not hold production credenti
    approval_policy = "on-request"
    ```
 
-   `on-request` means a command outside the allowlist asks you. The loop's rule is to stop that path, log it in `BLOCKED.md`, and move to the next independent slice.
+   Treat the list as a policy for the operator. Configure enforcement in your client. The loop's rule is to stop that path, log it in `BLOCKED.md`, and move to the next independent slice.
 
-3. **Hard spend cap.** Set the budget on the API account, and pass a lower ceiling to the harness. `--max-usd` cancels the background response when the estimate from `response.usage` exceeds it. The estimate includes the 272K whole-request rate, cached input, output, and cache writes when usage reports them. Until the response includes `usage`, the estimate is $0 and the cap does not fire. It is an estimate, not the invoice.
+3. **Spend monitoring.** Set the budget on the API account, and pass a lower ceiling to the harness. `--max-usd` cancels the background response when the estimate from `response.usage` exceeds it. The estimate includes the 272K whole-request rate, cached input, output, and cache writes when usage reports them. Until the response includes `usage`, the estimate is $0 and the cap does not fire. It is an estimate, not the invoice.
 
 4. **Pre-commit gate.** `guardrails/pre-commit` runs `npm run lint`, `npm run typecheck`, and `npm test` when `package.json` exists, and `ruff check .` plus `pytest` when `pyproject.toml` exists. A failure prints `Gate failed: fix before committing.` and exits 1.
 
@@ -217,14 +281,8 @@ The id there is `openai/gpt-6.3-astra`. This launcher calls the OpenAI API with 
 **What is in `examples/`?**
 Example output for adding a rate limiter to a small Express API: a filled `TASK.md`, `EVIDENCE.md`, and `PR_DESCRIPTION.md`. The hashes and exit codes are illustrative. They are not a run from this repository.
 
-## Read the full article
+## Further reading
 
-[Read the full article](https://x.com/h100envy/status/2132153545310736402): I Turned GPT-6.3 Astra Into a 24-Hour Autonomous Dev Team (Full Setup), by [@h100envy](https://x.com/h100envy).
+[Astra Overnight · Full setup guide](https://x.com/h100envy/status/2132153545310736402) · [@h100envy](https://x.com/h100envy)
 
-More free coding agents: https://aileak.zip/coding
-
-Free MCP servers: https://aileak.zip/mcp
-
-Follow @h100envy on X: https://x.com/h100envy
-
-Questions and sponsorship: https://t.me/zostaff
+[Coding agents](https://aileak.zip/coding) · [MCP servers](https://aileak.zip/mcp) · [Contact & sponsorship](https://t.me/zostaff)
