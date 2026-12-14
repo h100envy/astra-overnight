@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Astra Overnight</title>
+  <desc id="desc">Dark terminal showing a four-role dev loop, a 24 hour deadline, and a 272K input-token cliff.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141a24"/>
+      <stop offset="1" stop-color="#07090d"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3ddc97"/>
+      <stop offset="1" stop-color="#8ef0c4"/>
+    </linearGradient>
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="560" fill="url(#bg)"/>
+  <g opacity="0.35" stroke="#1c2636" stroke-width="1">
+    <path d="M0 80H1200M0 160H1200M0 240H1200M0 320H1200M0 400H1200M0 480H1200"/>
+    <path d="M80 0V560M160 0V560M240 0V560M320 0V560M400 0V560M480 0V560M560 0V560M640 0V560M720 0V560M800 0V560M880 0V560M960 0V560M1040 0V560M1120 0V560"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="36" y="28" width="1128" height="504" rx="16" fill="#0e131b" stroke="#2a364b" stroke-width="1.5"/>
+  </g>
+  <rect x="36" y="28" width="1128" height="52" rx="16" fill="#171e2a"/>
+  <rect x="36" y="64" width="1128" height="16" fill="#171e2a"/>
+  <circle cx="68" cy="54" r="6.5" fill="#ff5f57"/>
+  <circle cx="92" cy="54" r="6.5" fill="#febc2e"/>
+  <circle cx="116" cy="54" r="6.5" fill="#28c840"/>
+  <text x="148" y="60" fill="#e7edf5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" letter-spacing="1.5">ASTRA OVERNIGHT</text>
+  <text x="1128" y="60" fill="#8b98a9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" text-anchor="end">gpt-6.3-astra  ·  persistent 24h</text>
+
+  <text x="64" y="118" fill="#6f7d90" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">~/repo   astra/20261214-1430   branch only</text>
+  <text x="64" y="152" fill="#3ddc97" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">$ python run_astra.py --task TASK.md --max-usd 25</text>
+
+  <text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">
+    <tspan x="64" y="200" fill="#7cb7ff">ARCHITECT</tspan>
+    <tspan x="230" y="200" fill="#e7edf5">PLAN.md</tspan>
+    <tspan x="430" y="200" fill="#8b98a9">slices of at most 150 lines</tspan>
+  </text>
+  <text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">
+    <tspan x="64" y="232" fill="#f5c16c">IMPLEMENTER</tspan>
+    <tspan x="230" y="232" fill="#e7edf5">one slice</tspan>
+    <tspan x="430" y="232" fill="#8b98a9">only the files in that slice</tspan>
+  </text>
+  <text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">
+    <tspan x="64" y="264" fill="#3ddc97">VERIFIER</tspan>
+    <tspan x="230" y="264" fill="#e7edf5">exit 0</tspan>
+    <tspan x="430" y="264" fill="#8b98a9">command + tail → EVIDENCE.md</tspan>
+  </text>
+  <text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">
+    <tspan x="64" y="296" fill="#ff8b9a">REVIEWER</tspan>
+    <tspan x="230" y="296" fill="#e7edf5">cold read</tspan>
+    <tspan x="430" y="296" fill="#8b98a9">scope, tests, secrets, dead code</tspan>
+  </text>
+  <text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">
+    <tspan x="64" y="328" fill="#c9d4e3">commit</tspan>
+    <tspan x="230" y="328" fill="#e7edf5">slice 1: goal</tspan>
+    <tspan x="430" y="328" fill="#8b98a9">never push to main</tspan>
+  </text>
+
+  <rect x="860" y="176" width="268" height="176" rx="12" fill="#121821" stroke="#2a364b"/>
+  <text x="884" y="208" fill="#8b98a9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="1">4-ROLE LOOP</text>
+  <text x="884" y="240" fill="#7cb7ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">01  Architect</text>
+  <text x="884" y="266" fill="#f5c16c" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">02  Implementer</text>
+  <text x="884" y="292" fill="#3ddc97" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">03  Verifier</text>
+  <text x="884" y="318" fill="#ff8b9a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">04  Reviewer  → commit</text>
+
+  <text x="64" y="390" fill="#8b98a9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">context</text>
+  <rect x="150" y="378" width="640" height="12" rx="6" fill="#1c2636"/>
+  <rect x="150" y="378" width="470" height="12" rx="6" fill="url(#bar)"/>
+  <rect x="776" y="372" width="3" height="24" fill="#ff5f57"/>
+  <text x="150" y="412" fill="#3ddc97" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">compact ~200K</text>
+  <text x="790" y="412" fill="#ff8b9a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="end">272K cliff</text>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">
+    <rect x="64" y="444" width="150" height="32" rx="8" fill="#121821" stroke="#2a364b"/>
+    <text x="139" y="465" fill="#e7edf5" text-anchor="middle">deadline 24h</text>
+    <rect x="226" y="444" width="168" height="32" rx="8" fill="#121821" stroke="#2a364b"/>
+    <text x="310" y="465" fill="#e7edf5" text-anchor="middle">effort left unset</text>
+    <rect x="406" y="444" width="140" height="32" rx="8" fill="#121821" stroke="#2a364b"/>
+    <text x="476" y="465" fill="#e7edf5" text-anchor="middle">clock tool</text>
+    <rect x="558" y="444" width="150" height="32" rx="8" fill="#121821" stroke="#2a364b"/>
+    <text x="633" y="465" fill="#e7edf5" text-anchor="middle">--max-usd</text>
+    <rect x="720" y="444" width="168" height="32" rx="8" fill="#121821" stroke="#2a364b"/>
+    <text x="804" y="465" fill="#e7edf5" text-anchor="middle">diff cap 600</text>
+    <rect x="900" y="444" width="192" height="32" rx="8" fill="#121821" stroke="#2a364b"/>
+    <text x="996" y="465" fill="#3ddc97" text-anchor="middle">no prod credentials</text>
+  </g>
+</svg>
