@@ -8,11 +8,9 @@
 
 **Give Astra one task at night. Review the evidence in the morning.** The workflow breaks a change into small commits on an isolated branch. Each handoff records what changed, which command checked it and what still needs your attention.
 
-| 24 hours | 150 changed lines | 3 attempts | 600 changed lines |
-|:---|:---|:---|:---|
-| Run deadline | Maximum per slice | Before marking a slice blocked | Human review beyond this point |
-
 [Quickstart](#quickstart) · [Role loop](#the-4-role-loop) · [Cost model](#the-272k-cliff) · [Guardrails](#guardrails) · [FAQ](#faq)
+
+![Architect plans, Implementer edits, Verifier records evidence, Reviewer checks the diff](assets/roles.svg)
 
 ## Quickstart
 
@@ -60,32 +58,20 @@ python run_astra.py --task TASK.md --max-usd 25
 
 The Express rate limiter example shows what a reviewer should be able to check. These are illustrative results.
 
-| Acceptance check | Expected behavior |
-|---|---|
-| One IP sends a 61st POST | HTTP 429 with `Retry-After` |
-| The health endpoint receives 100 calls | HTTP 200 |
-| Another IP sends its first request | Its own 60-request allowance applies |
+![Example test log with exit codes for the 61st request and health checks](assets/evidence.svg)
 
 ## The 4-role loop
 
-`AGENTS.md` is the contract. Each role starts by reading the previous role's file. Nobody claims memory of an earlier step.
+| Role | Decision | Handoff |
+|---|---|---|
+| **Architect** | What can we verify in 150 changed lines or fewer? | [Plan](templates/PLAN.md) with one acceptance command |
+| **Implementer** | Which files does this slice need? | A scoped diff on the work branch |
+| **Verifier** | Does the change pass tests, lint and type checks? | [Evidence](templates/EVIDENCE.md) with the command, exit code and last 20 lines |
+| **Reviewer** | Do the tests prove the behavior? Is the diff safe and in scope? | Request fixes or approve the commit and update [progress](templates/PROGRESS.md) |
 
-```mermaid
-flowchart TD
-  A["Architect: write PLAN.md"] --> I["Implementer: one slice"]
-  I --> V["Verifier: tests, lint, types"]
-  V -->|fail, max 3| I
-  V -->|still failing| B["BLOCKED.md"]
-  V -->|pass| R["Reviewer: read the diff cold"]
-  R -->|concrete fixes| I
-  R -->|approve| C["Commit: slice N"]
-  C --> P["PROGRESS.md"]
-  P --> A
-```
+A failed check goes back to the implementer. After **three attempts**, record the blocker in [BLOCKED.md](templates/BLOCKED.md) and move to an independent task. A diff over **600 changed lines** requires human review.
 
-Architect slices the work into diffs of at most 150 changed lines, each with one command that passes or fails. Implementer builds exactly that slice. Verifier pastes the command, the exit code, and the last 20 lines into `EVIDENCE.md`. Reviewer reads the diff cold: scope, security, tests that actually assert behavior, no secrets, no dead code. Then the slice is committed on the work branch as `slice N: <goal>`.
-
-At 75% of the deadline, stop opening slices. Harden, re-run the suite, write the report. The clock tool is how the model sees that line.
+At **hour 18 of 24**, stop starting new work. Use the remaining time to rerun the suite, review the branch and write the [PR description](templates/PR_DESCRIPTION.md).
 
 <details>
 <summary><strong>Kit contents</strong></summary>
@@ -150,14 +136,9 @@ At 75% of the deadline, stop opening slices. Harden, re-run the suite, write the
 
 ## The 272K cliff
 
-At or under 272,000 input tokens, input is $8 per 1M. Above 272,000 input tokens, the whole request moves to $16 per 1M input, $0.80 per 1M cached, and $60 per 1M output. The higher rate is not only for the overflow. Every token in that request is repriced. Exactly 272,000 stays on the standard rates.
+![Calculator example comparing 271K input tokens at $2.168 with 273K at $4.368](assets/cost.svg)
 
-| Input tokens | Schedule | Input cost |
-|-------------:|----------|-----------:|
-| 271,000 | standard, $8 / 1M | $2.168 |
-| 273,000 | cliff, $16 / 1M on the whole request | $4.368 |
-
-Those 2,000 extra tokens add $2.200. At the standard rate, 2,000 tokens cost $0.016. The other $2.184 is the repricing of tokens you had already sent. Cached and output move with the same line: cached goes from $0.40 to $0.80 per 1M, output from $40 to $60 per 1M. Cache-write prices stay $20 per 1M (30 min) and $40 per 1M (12h).
+The [calculator](scripts/cost_calc.py) applies the higher rate to the **entire request** above 272,000 input tokens. With uncached input and zero output, moving from 271K to 273K adds **$2.20**. Only $0.016 of that comes from the extra tokens at the original rate.
 
 ```bash
 python scripts/cost_calc.py --input 271000
@@ -254,32 +235,70 @@ Hand-driven Codex session: fill the `GOAL` and `ACCEPTANCE` lines in `prompts/ma
 
 ## FAQ
 
-**Does this run on the Free plan?**
+<details>
+<summary>Does this run on the Free plan?</summary>
+
 No. The model is in ChatGPT and Codex on paid plans, and on the paid API. It is not on the Free plan.
 
-**Why is reasoning effort unset?**
+</details>
+
+<details>
+<summary>Why is reasoning effort unset?</summary>
+
 Persistent mode leaves effort unset. The levels that exist elsewhere are `low`, `medium`, `high`, `xhigh`, and `max`. `run_astra.py` does not send an `effort` field. `"24h"` is the only supported deadline.
 
-**What happened to Pro mode and Ultrafast?**
+</details>
+
+<details>
+<summary>What happened to Pro mode and Ultrafast?</summary>
+
 They were removed.
 
-**How do I stay under 272K?**
+</details>
+
+<details>
+<summary>How do I stay under 272K?</summary>
+
 Keep `AGENTS.md` byte-identical and first, compact into `PROGRESS.md` around 200K, and read files by path and range. Confirm the price with `scripts/cost_calc.py` before a long run.
 
-**What if a command warns or asks for approval?**
+</details>
+
+<details>
+<summary>What if a command warns or asks for approval?</summary>
+
 Stop that path. Log the signal in `BLOCKED.md`. Continue with the next independent slice. Do not push through it. After three failed verifier tries, that slice is blocked too.
 
-**Where does the API key go?**
+</details>
+
+<details>
+<summary>Where does the API key go?</summary>
+
 Export `OPENAI_API_KEY` in the environment. `run_astra.py` never takes a key as an argument and does not read one from a file. `.env` files are gitignored. `AGENTS.md` tells the team not to touch `.env*` or secrets.
 
-**Are the benchmark numbers ours?**
+</details>
+
+<details>
+<summary>Are the benchmark numbers ours?</summary>
+
 No. Terminal-Bench 4.1, the hard open math scores, and KernelGen 1P are vendor-reported, from OpenAI's launch materials dated Dec 11, 2026.
 
-**Can I use OpenRouter?**
+</details>
+
+<details>
+<summary>Can I use OpenRouter?</summary>
+
 The id there is `openai/gpt-6.3-astra`. This launcher calls the OpenAI API with model `gpt-6.3-astra`.
 
-**What is in `examples/`?**
+</details>
+
+<details>
+<summary>What is in `examples/`?</summary>
+
 Example output for adding a rate limiter to a small Express API: a filled `TASK.md`, `EVIDENCE.md`, and `PR_DESCRIPTION.md`. The hashes and exit codes are illustrative. They are not a run from this repository.
+
+</details>
+
+---
 
 ## Further reading
 
