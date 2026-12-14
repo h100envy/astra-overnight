@@ -1,0 +1,9 @@
+npm test
+pytest
+git diff
+git status
+git add
+git commit
+ruff
+eslint
+tsc

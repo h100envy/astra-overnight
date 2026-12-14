@@ -1,0 +1,41 @@
+#!/usr/bin/env sh
+# Pre-commit gate. Detect the project from the repo root.
+# Node (package.json): npm run lint && npm run typecheck && npm test
+# Python (pyproject.toml): ruff check . && pytest
+
+fail() {
+  echo "Gate failed: fix before committing."
+  exit 1
+}
+
+ran=0
+
+if [ -f package.json ]; then
+  ran=1
+  if ! npm run lint; then
+    fail
+  fi
+  if ! npm run typecheck; then
+    fail
+  fi
+  if ! npm test; then
+    fail
+  fi
+fi
+
+if [ -f pyproject.toml ]; then
+  ran=1
+  if ! ruff check .; then
+    fail
+  fi
+  if ! pytest; then
+    fail
+  fi
+fi
+
+if [ "$ran" -eq 0 ]; then
+  echo "No package.json or pyproject.toml found; nothing to gate."
+  exit 0
+fi
+
+exit 0

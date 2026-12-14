@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "filesystem": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "/path/to/your/repo"]},
+    "git": {"command": "uvx", "args": ["mcp-server-git", "--repository", "/path/to/your/repo"]},
+    "fetch": {"command": "uvx", "args": ["mcp-server-fetch"]},
+    "playwright": {"command": "npx", "args": ["-y", "@playwright/mcp@latest"]},
+    "sequential-thinking": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]}
+  }
+}
