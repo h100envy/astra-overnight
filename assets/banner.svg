@@ -1,90 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
-  <title id="title">Astra Overnight</title>
-  <desc id="desc">Dark terminal showing a four-role dev loop, a 24 hour deadline, and a 272K input-token cliff.</desc>
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#141a24"/>
-      <stop offset="1" stop-color="#07090d"/>
-    </linearGradient>
-    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#3ddc97"/>
-      <stop offset="1" stop-color="#8ef0c4"/>
-    </linearGradient>
-    <filter id="shadow" x="-8%" y="-8%" width="116%" height="124%">
-      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#000000" flood-opacity="0.45"/>
-    </filter>
-  </defs>
-  <rect width="1200" height="560" fill="url(#bg)"/>
-  <g opacity="0.35" stroke="#1c2636" stroke-width="1">
-    <path d="M0 80H1200M0 160H1200M0 240H1200M0 320H1200M0 400H1200M0 480H1200"/>
-    <path d="M80 0V560M160 0V560M240 0V560M320 0V560M400 0V560M480 0V560M560 0V560M640 0V560M720 0V560M800 0V560M880 0V560M960 0V560M1040 0V560M1120 0V560"/>
-  </g>
-  <g filter="url(#shadow)">
-    <rect x="36" y="28" width="1128" height="504" rx="16" fill="#0e131b" stroke="#2a364b" stroke-width="1.5"/>
-  </g>
-  <rect x="36" y="28" width="1128" height="52" rx="16" fill="#171e2a"/>
-  <rect x="36" y="64" width="1128" height="16" fill="#171e2a"/>
-  <circle cx="68" cy="54" r="6.5" fill="#ff5f57"/>
-  <circle cx="92" cy="54" r="6.5" fill="#febc2e"/>
-  <circle cx="116" cy="54" r="6.5" fill="#28c840"/>
-  <text x="148" y="60" fill="#e7edf5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" letter-spacing="1.5">ASTRA OVERNIGHT</text>
-  <text x="1128" y="60" fill="#8b98a9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" text-anchor="end">gpt-6.3-astra  ·  persistent 24h</text>
-
-  <text x="64" y="118" fill="#6f7d90" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">~/repo   astra/20261214-1430   branch only</text>
-  <text x="64" y="152" fill="#3ddc97" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">$ python run_astra.py --task TASK.md --max-usd 25</text>
-
-  <text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">
-    <tspan x="64" y="200" fill="#7cb7ff">ARCHITECT</tspan>
-    <tspan x="230" y="200" fill="#e7edf5">PLAN.md</tspan>
-    <tspan x="430" y="200" fill="#8b98a9">slices of at most 150 lines</tspan>
-  </text>
-  <text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">
-    <tspan x="64" y="232" fill="#f5c16c">IMPLEMENTER</tspan>
-    <tspan x="230" y="232" fill="#e7edf5">one slice</tspan>
-    <tspan x="430" y="232" fill="#8b98a9">only the files in that slice</tspan>
-  </text>
-  <text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">
-    <tspan x="64" y="264" fill="#3ddc97">VERIFIER</tspan>
-    <tspan x="230" y="264" fill="#e7edf5">exit 0</tspan>
-    <tspan x="430" y="264" fill="#8b98a9">command + tail → EVIDENCE.md</tspan>
-  </text>
-  <text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">
-    <tspan x="64" y="296" fill="#ff8b9a">REVIEWER</tspan>
-    <tspan x="230" y="296" fill="#e7edf5">cold read</tspan>
-    <tspan x="430" y="296" fill="#8b98a9">scope, tests, secrets, dead code</tspan>
-  </text>
-  <text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">
-    <tspan x="64" y="328" fill="#c9d4e3">commit</tspan>
-    <tspan x="230" y="328" fill="#e7edf5">slice 1: goal</tspan>
-    <tspan x="430" y="328" fill="#8b98a9">never push to main</tspan>
-  </text>
-
-  <rect x="860" y="176" width="268" height="176" rx="12" fill="#121821" stroke="#2a364b"/>
-  <text x="884" y="208" fill="#8b98a9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="1">4-ROLE LOOP</text>
-  <text x="884" y="240" fill="#7cb7ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">01  Architect</text>
-  <text x="884" y="266" fill="#f5c16c" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">02  Implementer</text>
-  <text x="884" y="292" fill="#3ddc97" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">03  Verifier</text>
-  <text x="884" y="318" fill="#ff8b9a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">04  Reviewer  → commit</text>
-
-  <text x="64" y="390" fill="#8b98a9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">context</text>
-  <rect x="150" y="378" width="640" height="12" rx="6" fill="#1c2636"/>
-  <rect x="150" y="378" width="470" height="12" rx="6" fill="url(#bar)"/>
-  <rect x="776" y="372" width="3" height="24" fill="#ff5f57"/>
-  <text x="150" y="412" fill="#3ddc97" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">compact ~200K</text>
-  <text x="790" y="412" fill="#ff8b9a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" text-anchor="end">272K cliff</text>
-
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">
-    <rect x="64" y="444" width="150" height="32" rx="8" fill="#121821" stroke="#2a364b"/>
-    <text x="139" y="465" fill="#e7edf5" text-anchor="middle">deadline 24h</text>
-    <rect x="226" y="444" width="168" height="32" rx="8" fill="#121821" stroke="#2a364b"/>
-    <text x="310" y="465" fill="#e7edf5" text-anchor="middle">effort left unset</text>
-    <rect x="406" y="444" width="140" height="32" rx="8" fill="#121821" stroke="#2a364b"/>
-    <text x="476" y="465" fill="#e7edf5" text-anchor="middle">clock tool</text>
-    <rect x="558" y="444" width="150" height="32" rx="8" fill="#121821" stroke="#2a364b"/>
-    <text x="633" y="465" fill="#e7edf5" text-anchor="middle">--max-usd</text>
-    <rect x="720" y="444" width="168" height="32" rx="8" fill="#121821" stroke="#2a364b"/>
-    <text x="804" y="465" fill="#e7edf5" text-anchor="middle">diff cap 600</text>
-    <rect x="900" y="444" width="192" height="32" rx="8" fill="#121821" stroke="#2a364b"/>
-    <text x="996" y="465" fill="#3ddc97" text-anchor="middle">no prod credentials</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="440" viewBox="0 0 1400 440">
+<title>Astra Overnight</title>
+<defs>
+<radialGradient id="space" cx="74%" cy="49%" r="52%">
+<stop stop-color="#272458"/>
+<stop offset="1" stop-color="#080c19"/>
+</radialGradient>
+<radialGradient id="moon" cx="21%" cy="8%" r="89%">
+<stop stop-color="#e1fff7"/>
+<stop offset=".18" stop-color="#93d8ff"/>
+<stop offset=".44" stop-color="#7572e8"/>
+<stop offset=".72" stop-color="#292851"/>
+<stop offset="1" stop-color="#090d1b"/>
+</radialGradient>
+<linearGradient id="orbit">
+<stop stop-color="#67ffde"/>
+<stop offset=".5" stop-color="#ab9afc"/>
+<stop offset="1" stop-color="#6599fc"/>
+</linearGradient>
+<linearGradient id="type">
+<stop stop-color="#b9fff0"/>
+<stop offset="1" stop-color="#acafff"/>
+</linearGradient>
+<path id="star" d="M0 -16 Q1 -1 13 0 Q1 1 0 16 Q-1 1 -13 0 Q-1 -1 0 -16" fill="#c4ffee"/>
+</defs>
+<rect width="1400" height="440" rx="22" fill="url(#space)"/>
+<g fill="#c7ddff">
+<circle cx="1038" cy="266" r="1.3" opacity="0.74"/><circle cx="739" cy="90" r="0.9" opacity="0.41"/><circle cx="649" cy="115" r="0.6" opacity="0.65"/><circle cx="722" cy="80" r="1.3" opacity="0.73"/><circle cx="930" cy="355" r="1.3" opacity="0.51"/><circle cx="1034" cy="392" r="1.3" opacity="0.72"/><circle cx="986" cy="37" r="0.9" opacity="0.84"/><circle cx="1252" cy="81" r="0.6" opacity="0.61"/><circle cx="1222" cy="48" r="0.9" opacity="0.92"/><circle cx="730" cy="320" r="0.9" opacity="0.27"/><circle cx="1015" cy="49" r="0.9" opacity="0.58"/><circle cx="815" cy="96" r="0.6" opacity="0.43"/><circle cx="873" cy="397" r="0.6" opacity="0.28"/><circle cx="1316" cy="223" r="1.3" opacity="0.28"/><circle cx="1350" cy="355" r="1.3" opacity="0.84"/><circle cx="956" cy="189" r="0.9" opacity="0.69"/><circle cx="1224" cy="410" r="1.3" opacity="0.36"/><circle cx="1115" cy="233" r="1.3" opacity="0.73"/><circle cx="974" cy="315" r="1.3" opacity="0.28"/><circle cx="781" cy="4" r="0.6" opacity="0.87"/><circle cx="1213" cy="385" r="1.3" opacity="0.70"/><circle cx="1176" cy="144" r="0.9" opacity="0.64"/><circle cx="1034" cy="57" r="0.9" opacity="0.49"/><circle cx="849" cy="310" r="1.3" opacity="0.29"/><circle cx="1063" cy="389" r="0.6" opacity="0.72"/><circle cx="1105" cy="62" r="0.6" opacity="0.38"/><circle cx="1277" cy="376" r="0.6" opacity="0.68"/><circle cx="920" cy="330" r="0.6" opacity="0.44"/><circle cx="626" cy="222" r="0.9" opacity="0.37"/><circle cx="1156" cy="320" r="1.3" opacity="0.38"/><circle cx="682" cy="143" r="0.9" opacity="0.92"/><circle cx="888" cy="33" r="1.3" opacity="0.78"/><circle cx="1234" cy="168" r="1.3" opacity="0.81"/><circle cx="686" cy="145" r="0.9" opacity="0.46"/><circle cx="1032" cy="154" r="1.3" opacity="0.87"/><circle cx="1080" cy="37" r="0.9" opacity="0.43"/><circle cx="755" cy="336" r="0.6" opacity="0.30"/><circle cx="1072" cy="202" r="1.3" opacity="0.49"/><circle cx="1074" cy="43" r="0.9" opacity="0.88"/><circle cx="756" cy="142" r="1.3" opacity="0.62"/><circle cx="990" cy="124" r="0.6" opacity="0.74"/><circle cx="1193" cy="249" r="0.6" opacity="0.60"/><circle cx="1042" cy="354" r="0.6" opacity="0.94"/><circle cx="1083" cy="128" r="0.6" opacity="0.41"/><circle cx="1231" cy="187" r="1.3" opacity="0.33"/><circle cx="953" cy="254" r="0.6" opacity="0.89"/><circle cx="700" cy="207" r="1.3" opacity="0.73"/><circle cx="1032" cy="195" r="1.3" opacity="0.92"/><circle cx="1380" cy="351" r="1.3" opacity="0.56"/><circle cx="845" cy="80" r="1.3" opacity="0.35"/><circle cx="625" cy="170" r="0.9" opacity="0.26"/><circle cx="1333" cy="108" r="1.3" opacity="0.34"/><circle cx="812" cy="278" r="0.6" opacity="0.30"/><circle cx="717" cy="200" r="1.3" opacity="0.60"/><circle cx="1273" cy="157" r="0.9" opacity="0.34"/>
+</g>
+<g transform="translate(1034 220)">
+<circle r="174" stroke="#7186c0" fill="none" opacity=".34"/>
+<g stroke="#98add6" opacity=".68">
+<circle r="181" fill="none" stroke-width="9" stroke-dasharray="1 46.386"/><circle r="185" fill="none" stroke-width="4" stroke-dasharray="1 8.687"/>
+</g>
+<g stroke="url(#orbit)" fill="none">
+<ellipse rx="330" ry="52" transform="rotate(-22.0)" opacity="0.28"/><ellipse rx="330" ry="55" transform="rotate(-20.9)" opacity="0.31"/><ellipse rx="330" ry="58" transform="rotate(-19.8)" opacity="0.33"/><ellipse rx="330" ry="61" transform="rotate(-18.7)" opacity="0.36"/><ellipse rx="330" ry="64" transform="rotate(-17.6)" opacity="0.38"/><ellipse rx="330" ry="67" transform="rotate(-16.5)" opacity="0.41"/><ellipse rx="330" ry="70" transform="rotate(-15.399999999999999)" opacity="0.43"/><ellipse rx="330" ry="73" transform="rotate(-14.299999999999999)" opacity="0.46"/><ellipse rx="330" ry="76" transform="rotate(-13.2)" opacity="0.48"/><ellipse rx="330" ry="79" transform="rotate(-12.1)" opacity="0.51"/><ellipse rx="330" ry="82" transform="rotate(-11.0)" opacity="0.53"/><ellipse rx="330" ry="85" transform="rotate(-9.899999999999999)" opacity="0.56"/>
+</g>
+<circle r="133" fill="url(#moon)"/>
+<g stroke="url(#orbit)" fill="none" stroke-width="1.25">
+<ellipse stroke-dasharray="710 1000" rx="330" ry="52" transform="rotate(-22.0)" opacity="0.28"/><ellipse stroke-dasharray="710 1000" rx="330" ry="55" transform="rotate(-20.9)" opacity="0.31"/><ellipse stroke-dasharray="710 1000" rx="330" ry="58" transform="rotate(-19.8)" opacity="0.33"/><ellipse stroke-dasharray="710 1000" rx="330" ry="61" transform="rotate(-18.7)" opacity="0.36"/><ellipse stroke-dasharray="710 1000" rx="330" ry="64" transform="rotate(-17.6)" opacity="0.38"/><ellipse stroke-dasharray="710 1000" rx="330" ry="67" transform="rotate(-16.5)" opacity="0.41"/><ellipse stroke-dasharray="710 1000" rx="330" ry="70" transform="rotate(-15.399999999999999)" opacity="0.43"/><ellipse stroke-dasharray="710 1000" rx="330" ry="73" transform="rotate(-14.299999999999999)" opacity="0.46"/><ellipse stroke-dasharray="710 1000" rx="330" ry="76" transform="rotate(-13.2)" opacity="0.48"/><ellipse stroke-dasharray="710 1000" rx="330" ry="79" transform="rotate(-12.1)" opacity="0.51"/><ellipse stroke-dasharray="710 1000" rx="330" ry="82" transform="rotate(-11.0)" opacity="0.53"/><ellipse stroke-dasharray="710 1000" rx="330" ry="85" transform="rotate(-9.899999999999999)" opacity="0.56"/>
+</g>
+<g fill="#94ffe0">
+<circle cy="-182" r="5"/><circle cy="182" r="5"/><circle cx="182" r="5"/><circle cx="-182" r="5"/>
+</g>
+<use href="#star" x="202" y="-120"/>
+<use href="#star" x="-233" y="127"/>
+</g>
+<g font-family="Menlo,Consolas,monospace" font-size="18" letter-spacing="2">
+<use href="#star" x="76" y="64"/>
+<text x="106" y="71" fill="#a5f9e6">GPT-6.3 ASTRA  /  24H</text>
+<text x="68" y="382" fill="#c3cee9" letter-spacing="1">ARCHITECT  →  IMPLEMENTER  →  VERIFIER  →  REVIEWER</text>
+</g>
+<g font-family="Helvetica Neue,Arial,sans-serif" font-weight="700" font-size="126" letter-spacing="-6">
+<text x="59" y="192" fill="#fafbff">Astra</text>
+<text x="59" y="311" fill="url(#type)">Overnight</text>
+</g>
 </svg>

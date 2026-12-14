@@ -1,41 +1,94 @@
-**English** | [中文](README.zh-CN.md)
+<p align="center">
+  <img src="assets/banner.svg" width="100%" alt="Astra Overnight — Architect, Implementer, Verifier, Reviewer">
+</p>
 
-![Astra Overnight: dark terminal with the four-role loop, a 24h deadline, and the 272K cliff](assets/banner.svg)
+<p align="center">
+  <b>English</b>　/　<a href="README.zh-CN.md">中文</a>　 · 　<a href="https://x.com/h100envy/status/2132153545310736402">Setup article</a>　 · 　<a href="examples/PR_DESCRIPTION.md">Example PR</a>　 · 　<a href="LICENSE">MIT</a>
+</p>
 
-# Astra Overnight
+**Give Astra one task at night. Review the evidence in the morning.** The workflow breaks a change into small commits on an isolated branch. Each handoff records what changed, which command checked it and what still needs your attention.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-2f9e44)](LICENSE)
-![model: gpt-6.3-astra](https://img.shields.io/badge/model-gpt--6.3--astra-0d1117)
-![persistent: 24h](https://img.shields.io/badge/persistent-24h-1f6feb)
-![context: 1.05M in / 128K out](https://img.shields.io/badge/context-1.05M%20in%20%2F%20128K%20out-6e7681)
+| 24 hours | 150 changed lines | 3 attempts | 600 changed lines |
+|:---|:---|:---|:---|
+| Run deadline | Maximum per slice | Before marking a slice blocked | Human review beyond this point |
 
-Astra Overnight is the copy-paste companion to [I Turned GPT-6.3 Astra Into a 24-Hour Autonomous Dev Team (Full Setup)](https://x.com/h100envy/status/2132153545310736402) by [@h100envy](https://x.com/h100envy). Drop the files into your repository and GPT-6.3 Astra (`gpt-6.3-astra`) works as a four-role team — Architect, Implementer, Verifier, Reviewer — in persistent mode for 24 hours, on an isolated branch, with a dollar cap and a 600-line diff ceiling. A slice is done only when `EVIDENCE.md` has the command, the exit code, and the output tail.
-
-[Quickstart](#quickstart) · [What you get](#what-you-get) · [File tree](#file-tree) · [Loop](#the-4-role-loop) · [Spec](#spec) · [272K cliff](#the-272k-cliff) · [Guardrails](#guardrails) · [FAQ](#faq)
+[Quickstart](#quickstart) · [Role loop](#the-4-role-loop) · [Cost model](#the-272k-cliff) · [Guardrails](#guardrails) · [FAQ](#faq)
 
 ## Quickstart
 
-Python 3.10 or newer. From the repo root, with `OPENAI_API_KEY` already exported (the script reads that variable and has no key flag):
+Choose a [feature](tasks/feature-ship.md), [test](tasks/test-hardening.md) or [UI](tasks/ui-polish.md) brief. Edit `TASK.md` with a concrete acceptance check. The included example asks whether the 61st request from one IP returns HTTP 429.
+
+### Work in a repository
+
+Use a coding client with access to your checkout. In a clean checkout with the kit installed, create a worktree and initialize its handoff files once.
 
 ```bash
-pip install -r requirements.txt
-cp tasks/feature-ship.md TASK.md
-python run_astra.py --task TASK.md --max-usd 25
+bash scripts/setup-worktree.sh
+cd ../astra-run
+cp -n templates/*.md .
 ```
 
-Edit `TASK.md` before the third command. `--max-usd 25` is a ceiling you choose; the script cancels the background run when its estimate goes over that number. Preview the request with no key and no API call:
+Edit `TASK.md` **inside the new worktree**. Open it in Codex, fill in `GOAL` and `ACCEPTANCE` in the [master prompt](prompts/master-prompt.txt), then start the persistent session there.
+
+### Preview the API request
+
+From the repository root, use Python 3.10+ to inspect the payload and estimate a sample request locally. Both commands work without a key.
 
 ```bash
 python run_astra.py --dry-run
-```
-
-Copy `templates/*.md` to the repo root when a run starts. Those files are the empty state the four roles fill in. Price a prompt before you launch:
-
-```bash
 python scripts/cost_calc.py --input 271000 --output 8000
 ```
 
-## What you get
+> [!NOTE]
+> The [API launcher](run_astra.py) sends `AGENTS.md`, the task text and a clock tool. It has no filesystem or shell connection to your checkout. For local edits and test execution, use the worktree workflow above.
+
+<details>
+<summary><strong>Send a paid API request</strong></summary>
+
+Export `OPENAI_API_KEY` in your environment. The launcher polls every 60 seconds and requests cancellation when reported usage exceeds the estimate you set. Charges can exceed that amount before usage arrives.
+
+```bash
+pip install -r requirements.txt
+python run_astra.py --task TASK.md --max-usd 25
+```
+
+</details>
+
+## What you review in the morning
+
+[Task brief](examples/TASK.md) → [Verification log](examples/EVIDENCE.md) → [PR description](examples/PR_DESCRIPTION.md)
+
+The Express rate limiter example shows what a reviewer should be able to check. These are illustrative results.
+
+| Acceptance check | Expected behavior |
+|---|---|
+| One IP sends a 61st POST | HTTP 429 with `Retry-After` |
+| The health endpoint receives 100 calls | HTTP 200 |
+| Another IP sends its first request | Its own 60-request allowance applies |
+
+## The 4-role loop
+
+`AGENTS.md` is the contract. Each role starts by reading the previous role's file. Nobody claims memory of an earlier step.
+
+```mermaid
+flowchart TD
+  A["Architect: write PLAN.md"] --> I["Implementer: one slice"]
+  I --> V["Verifier: tests, lint, types"]
+  V -->|fail, max 3| I
+  V -->|still failing| B["BLOCKED.md"]
+  V -->|pass| R["Reviewer: read the diff cold"]
+  R -->|concrete fixes| I
+  R -->|approve| C["Commit: slice N"]
+  C --> P["PROGRESS.md"]
+  P --> A
+```
+
+Architect slices the work into diffs of at most 150 changed lines, each with one command that passes or fails. Implementer builds exactly that slice. Verifier pastes the command, the exit code, and the last 20 lines into `EVIDENCE.md`. Reviewer reads the diff cold: scope, security, tests that actually assert behavior, no secrets, no dead code. Then the slice is committed on the work branch as `slice N: <goal>`.
+
+At 75% of the deadline, stop opening slices. Harden, re-run the suite, write the report. The clock tool is how the model sees that line.
+
+<details>
+<summary><strong>Kit contents</strong></summary>
 
 - `AGENTS.md` — the four-role loop, the hard limits, and the context rules. This file is the cached prefix. Keep its bytes identical across runs.
 - `TASK.md` and `tasks/` — three task shapes: ship a feature, harden tests, polish UI. `TASK.md` starts as a copy of `tasks/feature-ship.md`.
@@ -48,7 +101,10 @@ python scripts/cost_calc.py --input 271000 --output 8000
 - `prompts/master-prompt.txt` — the opener when you drive persistent mode in Codex by hand (the ∞ button or `/persistent`). The API launcher does not need it: it sends `AGENTS.md` as `instructions` and the task file as `input`.
 - `examples/` — example output for a rate limiter on a small Express API.
 
-## File tree
+</details>
+
+<details>
+<summary><strong>Repository map</strong></summary>
 
 ```
 .
@@ -90,54 +146,7 @@ python scripts/cost_calc.py --input 271000 --output 8000
     └── PROGRESS.md
 ```
 
-## The 4-role loop
-
-`AGENTS.md` is the contract. Each role starts by reading the previous role's file. Nobody claims memory of an earlier step.
-
-```mermaid
-flowchart TD
-  A["Architect: write PLAN.md"] --> I["Implementer: one slice"]
-  I --> V["Verifier: tests, lint, types"]
-  V -->|fail, max 3| I
-  V -->|still failing| B["BLOCKED.md"]
-  V -->|pass| R["Reviewer: read the diff cold"]
-  R -->|concrete fixes| I
-  R -->|approve| C["Commit: slice N"]
-  C --> P["PROGRESS.md"]
-  P --> A
-```
-
-Architect slices the work into diffs of at most 150 changed lines, each with one command that passes or fails. Implementer builds exactly that slice. Verifier pastes the command, the exit code, and the last 20 lines into `EVIDENCE.md`. Reviewer reads the diff cold: scope, security, tests that actually assert behavior, no secrets, no dead code. Then the slice is committed on the work branch as `slice N: <goal>`.
-
-At 75% of the deadline, stop opening slices. Harden, re-run the suite, write the report. The clock tool is how the model sees that line.
-
-## Spec
-
-Figures are from OpenAI's launch materials, Dec 11, 2026. Benchmark scores are vendor-reported.
-
-| Item | Value |
-|------|--------|
-| API model id | `gpt-6.3-astra` |
-| OpenRouter id | `openai/gpt-6.3-astra` |
-| Context | 1.05M input / 128K max output |
-| Price per 1M, at or under 272K input | $8 input / $0.40 cached / $40 output |
-| Price per 1M, above 272K input | $16 input / $0.80 cached / $60 output, on the whole request |
-| Cache writes | $20 per 1M (30 min) or $40 per 1M (12h) |
-| Batch | 0.5× |
-| Fast | 2×. Skip it. |
-| Reasoning effort | `low`, `medium`, `high`, `xhigh`, `max`. Leave unset in persistent mode. |
-| Persistent mode (beta) | deadline `"24h"` (the only supported value), hosted clock tool, `background=True`, effort unset |
-| Removed | Pro mode and the Ultrafast tier |
-| Where it runs | ChatGPT and Codex on paid plans, and the paid API. Not the Free plan. |
-| Codex switch | the ∞ button, or `/persistent` |
-| Rate limit, Build | 5,000 RPM / 1M TPM |
-| Rate limit, Launch | 10,000 RPM / 4M TPM |
-| Rate limit, Grow | 15,000 RPM / 40M TPM |
-| Terminal-Bench 4.1 (vendor-reported) | 67.3% at $4.40/task, vs Fable 5.2 at 65.8% at $49.98 (11.4× cheaper) |
-| Hard open math (vendor-reported) | persistent mode 78.5%, vs 67.3% without it |
-| KernelGen 1P (vendor-reported) | persistent mode 76.5%, vs 60.8% without it |
-
-OpenAI notes the model was "more likely to continue past warnings or take actions beyond what the user had asked." That is why the loop treats a warning, a failing check, or a permission prompt as a stop, logged in `BLOCKED.md`, and why the five guardrails below are part of the setup.
+</details>
 
 ## The 272K cliff
 
@@ -165,6 +174,37 @@ Bill control, in the order that matters on a 24-hour run:
 4. **Cap output.** Max output is 128K tokens, at $40 per 1M, or $60 per 1M above the cliff. Ask for the diff and the evidence, not a rewrite of the repo.
 5. **Batch non-urgent work.** Batch is 0.5×. Pass `--batch` to `scripts/cost_calc.py` to see the number. The live launcher is a real-time persistent run, so it does not use Batch.
 6. **Skip Fast.** Fast is 2×. The launcher does not enable it. `scripts/cost_calc.py --fast` will price it and warn.
+
+<details>
+<summary><strong>Model reference and reported benchmarks</strong></summary>
+
+Figures are from OpenAI's launch materials, Dec 11, 2026. Benchmark scores are vendor-reported.
+
+| Item | Value |
+|------|--------|
+| API model id | `gpt-6.3-astra` |
+| OpenRouter id | `openai/gpt-6.3-astra` |
+| Context | 1.05M input / 128K max output |
+| Price per 1M, at or under 272K input | $8 input / $0.40 cached / $40 output |
+| Price per 1M, above 272K input | $16 input / $0.80 cached / $60 output, on the whole request |
+| Cache writes | $20 per 1M (30 min) or $40 per 1M (12h) |
+| Batch | 0.5× |
+| Fast | 2×. Skip it. |
+| Reasoning effort | `low`, `medium`, `high`, `xhigh`, `max`. Leave unset in persistent mode. |
+| Persistent mode (beta) | deadline `"24h"` (the only supported value), hosted clock tool, `background=True`, effort unset |
+| Removed | Pro mode and the Ultrafast tier |
+| Where it runs | ChatGPT and Codex on paid plans, and the paid API. Not the Free plan. |
+| Codex switch | the ∞ button, or `/persistent` |
+| Rate limit, Build | 5,000 RPM / 1M TPM |
+| Rate limit, Launch | 10,000 RPM / 4M TPM |
+| Rate limit, Grow | 15,000 RPM / 40M TPM |
+| Terminal-Bench 4.1 (vendor-reported) | 67.3% at $4.40/task, vs Fable 5.2 at 65.8% at $49.98 (11.4× cheaper) |
+| Hard open math (vendor-reported) | persistent mode 78.5%, vs 67.3% without it |
+| KernelGen 1P (vendor-reported) | persistent mode 76.5%, vs 60.8% without it |
+
+OpenAI notes the model was "more likely to continue past warnings or take actions beyond what the user had asked." That is why the loop treats a warning, a failing check, or a permission prompt as a stop, logged in `BLOCKED.md`, and why the five guardrails below are part of the setup.
+
+</details>
 
 ## Guardrails
 
@@ -200,9 +240,9 @@ Five layers. Use all of them on a machine that does not hold production credenti
    approval_policy = "on-request"
    ```
 
-   `on-request` means a command outside the allowlist asks you. The loop's rule is to stop that path, log it in `BLOCKED.md`, and move to the next independent slice.
+   Treat the list as a policy for the operator. Configure enforcement in your client. The loop's rule is to stop that path, log it in `BLOCKED.md`, and move to the next independent slice.
 
-3. **Hard spend cap.** Set the budget on the API account, and pass a lower ceiling to the harness. `--max-usd` cancels the background response when the estimate from `response.usage` exceeds it. The estimate includes the 272K whole-request rate, cached input, output, and cache writes when usage reports them. Until the response includes `usage`, the estimate is $0 and the cap does not fire. It is an estimate, not the invoice.
+3. **Spend monitoring.** Set the budget on the API account, and pass a lower ceiling to the harness. `--max-usd` cancels the background response when the estimate from `response.usage` exceeds it. The estimate includes the 272K whole-request rate, cached input, output, and cache writes when usage reports them. Until the response includes `usage`, the estimate is $0 and the cap does not fire. It is an estimate, not the invoice.
 
 4. **Pre-commit gate.** `guardrails/pre-commit` runs `npm run lint`, `npm run typecheck`, and `npm test` when `package.json` exists, and `ruff check .` plus `pytest` when `pyproject.toml` exists. A failure prints `Gate failed: fix before committing.` and exits 1.
 
@@ -241,14 +281,8 @@ The id there is `openai/gpt-6.3-astra`. This launcher calls the OpenAI API with 
 **What is in `examples/`?**
 Example output for adding a rate limiter to a small Express API: a filled `TASK.md`, `EVIDENCE.md`, and `PR_DESCRIPTION.md`. The hashes and exit codes are illustrative. They are not a run from this repository.
 
-## Read the full article
+## Further reading
 
-[Read the full article](https://x.com/h100envy/status/2132153545310736402): I Turned GPT-6.3 Astra Into a 24-Hour Autonomous Dev Team (Full Setup), by [@h100envy](https://x.com/h100envy).
+[Astra Overnight · Full setup guide](https://x.com/h100envy/status/2132153545310736402) · [@h100envy](https://x.com/h100envy)
 
-More free coding agents: https://aileak.zip/coding
-
-Free MCP servers: https://aileak.zip/mcp
-
-Follow @h100envy on X: https://x.com/h100envy
-
-Questions and sponsorship: https://t.me/zostaff
+[Coding agents](https://aileak.zip/coding) · [MCP servers](https://aileak.zip/mcp) · [Contact & sponsorship](https://t.me/zostaff)
