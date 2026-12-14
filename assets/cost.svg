@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260">
+<title>Uncached input cost model • 271K and 273K tokens</title>
+<defs>
+<linearGradient id="night" x2="1" y2=".5"><stop stop-color="#131a32"/><stop offset="1" stop-color="#080c19"/></linearGradient>
+<linearGradient id="ice"><stop stop-color="#78eacd"/><stop offset="1" stop-color="#93b9ff"/></linearGradient>
+<linearGradient id="violet"><stop stop-color="#7c85fc"/><stop offset="1" stop-color="#c1a8ff"/></linearGradient>
+<style>text{font:24px Menlo,Consolas,monospace;fill:#edf3ff}.label{font-size:19px;letter-spacing:1.5px;fill:#9cabca}.role{font:600 31px Helvetica,Arial,sans-serif}.mint{fill:#87efd6}.lav{fill:#c0afff}</style>
+</defs>
+<rect width="1200" height="260" rx="22" fill="url(#night)"/>
+<text x="44" y="52" class="label">UNCACHED INPUT  /  USD</text>
+<text x="1156" y="52" class="label" text-anchor="end">scripts/cost_calc.py</text>
+<g fill="#242c46"><rect x="174" y="95" width="790" height="32" rx="8"/><rect x="174" y="166" width="790" height="32" rx="8"/></g>
+<rect x="174" y="95" width="392.11" height="32" rx="8" fill="url(#ice)"/>
+<rect x="174" y="166" width="790" height="32" rx="8" fill="url(#violet)"/>
+<text x="44" y="120">271K</text><text x="44" y="191">273K</text>
+<text x="1156" y="121" text-anchor="end" class="role mint">$2.168</text>
+<text x="1156" y="192" text-anchor="end" class="role lav">$4.368</text>
+</svg>

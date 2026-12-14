@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="290" viewBox="0 0 1200 290">
+<title>Astra Overnight • Four role handoffs</title>
+<defs>
+<linearGradient id="night" x2="1" y2=".5"><stop stop-color="#131a32"/><stop offset="1" stop-color="#080c19"/></linearGradient>
+<linearGradient id="ice"><stop stop-color="#78eacd"/><stop offset="1" stop-color="#93b9ff"/></linearGradient>
+<linearGradient id="violet"><stop stop-color="#7c85fc"/><stop offset="1" stop-color="#c1a8ff"/></linearGradient>
+<style>text{font:24px Menlo,Consolas,monospace;fill:#edf3ff}.label{font-size:19px;letter-spacing:1.5px;fill:#9cabca}.role{font:600 31px Helvetica,Arial,sans-serif}.mint{fill:#87efd6}.lav{fill:#c0afff}</style>
+</defs>
+<rect width="1200" height="290" rx="22" fill="url(#night)"/>
+<g transform="translate(150 94)" text-anchor="middle">
+<circle r="57" fill="#80efd4" fill-opacity=".06" stroke="#80efd4" stroke-opacity=".4"/>
+<g fill="none" stroke="#80efd4" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"><path d="M-31 6 0 23 31 6M-31 19 0 36 31 19M-31 -8 0 -25 31 -8 0 9Z"/></g>
+<text y="117" class="role">Architect</text>
+<text y="156" class="label">PLAN.md</text>
+</g>
+<path d="M224 94h152l-10 -7m10 7 -10 7" fill="none" stroke="#80efd4" stroke-width="2"/>
+<g transform="translate(450 94)" text-anchor="middle">
+<circle r="57" fill="#92ceff" fill-opacity=".06" stroke="#92ceff" stroke-opacity=".4"/>
+<g fill="none" stroke="#92ceff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"><path d="M-18 -16 -35 0 -18 16M18 -16 35 0 18 16M8 -27 -8 27"/></g>
+<text y="117" class="role">Implementer</text>
+<text y="156" class="label">git diff</text>
+</g>
+<path d="M524 94h152l-10 -7m10 7 -10 7" fill="none" stroke="#92ceff" stroke-width="2"/>
+<g transform="translate(750 94)" text-anchor="middle">
+<circle r="57" fill="#aea9ff" fill-opacity=".06" stroke="#aea9ff" stroke-opacity=".4"/>
+<g fill="none" stroke="#aea9ff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"><path d="M0 -31 26 -20V0Q26 20 0 34Q-26 20 -26 0V-20Z M-12 0 -3 9 14 -10"/></g>
+<text y="117" class="role">Verifier</text>
+<text y="156" class="label">EVIDENCE.md</text>
+</g>
+<path d="M824 94h152l-10 -7m10 7 -10 7" fill="none" stroke="#aea9ff" stroke-width="2"/>
+<g transform="translate(1050 94)" text-anchor="middle">
+<circle r="57" fill="#ddaaff" fill-opacity=".06" stroke="#ddaaff" stroke-opacity=".4"/>
+<g fill="none" stroke="#ddaaff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="-6" cy="-6" r="23"/><path d="M11 11 32 32M-16 -6H4M-6 -16V4"/></g>
+<text y="117" class="role">Reviewer</text>
+<text y="156" class="label">PROGRESS.md</text>
+</g>
+
+</svg>
