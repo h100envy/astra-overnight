@@ -1,94 +1,70 @@
-**English** | [中文](README.zh-CN.md)
+<p align="center">
+  <img src="assets/banner.svg" width="100%" alt="Astra Overnight — Architect, Implementer, Verifier, Reviewer">
+</p>
 
-![Astra Overnight: dark terminal with the four-role loop, a 24h deadline, and the 272K cliff](assets/banner.svg)
+<p align="center">
+  <b>English</b>　/　<a href="README.zh-CN.md">中文</a>　 · 　<a href="https://x.com/h100envy/status/2132153545310736402">Setup article</a>　 · 　<a href="examples/PR_DESCRIPTION.md">Example PR</a>　 · 　<a href="LICENSE">MIT</a>
+</p>
 
-# Astra Overnight
+**Give Astra one task at night. Review the evidence in the morning.** The workflow breaks a change into small commits on an isolated branch. Each handoff records what changed, which command checked it and what still needs your attention.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-2f9e44)](LICENSE)
-![model: gpt-6.3-astra](https://img.shields.io/badge/model-gpt--6.3--astra-0d1117)
-![persistent: 24h](https://img.shields.io/badge/persistent-24h-1f6feb)
-![context: 1.05M in / 128K out](https://img.shields.io/badge/context-1.05M%20in%20%2F%20128K%20out-6e7681)
+| 24 hours | 150 changed lines | 3 attempts | 600 changed lines |
+|:---|:---|:---|:---|
+| Run deadline | Maximum per slice | Before marking a slice blocked | Human review beyond this point |
 
-Astra Overnight is the copy-paste companion to [I Turned GPT-6.3 Astra Into a 24-Hour Autonomous Dev Team (Full Setup)](https://x.com/h100envy/status/2132153545310736402) by [@h100envy](https://x.com/h100envy). Drop the files into your repository and GPT-6.3 Astra (`gpt-6.3-astra`) works as a four-role team — Architect, Implementer, Verifier, Reviewer — in persistent mode for 24 hours, on an isolated branch, with a dollar cap and a 600-line diff ceiling. A slice is done only when `EVIDENCE.md` has the command, the exit code, and the output tail.
-
-[Quickstart](#quickstart) · [What you get](#what-you-get) · [File tree](#file-tree) · [Loop](#the-4-role-loop) · [Spec](#spec) · [272K cliff](#the-272k-cliff) · [Guardrails](#guardrails) · [FAQ](#faq)
+[Quickstart](#quickstart) · [Role loop](#the-4-role-loop) · [Cost model](#the-272k-cliff) · [Guardrails](#guardrails) · [FAQ](#faq)
 
 ## Quickstart
 
-Python 3.10 or newer. From the repo root, with `OPENAI_API_KEY` already exported (the script reads that variable and has no key flag):
+Choose a [feature](tasks/feature-ship.md), [test](tasks/test-hardening.md) or [UI](tasks/ui-polish.md) brief. Edit `TASK.md` with a concrete acceptance check. The included example asks whether the 61st request from one IP returns HTTP 429.
+
+### Work in a repository
+
+Use a coding client with access to your checkout. In a clean checkout with the kit installed, create a worktree and initialize its handoff files once.
 
 ```bash
-pip install -r requirements.txt
-cp tasks/feature-ship.md TASK.md
-python run_astra.py --task TASK.md --max-usd 25
+bash scripts/setup-worktree.sh
+cd ../astra-run
+cp -n templates/*.md .
 ```
 
-Edit `TASK.md` before the third command. `--max-usd 25` is a ceiling you choose; the script cancels the background run when its estimate goes over that number. Preview the request with no key and no API call:
+Edit `TASK.md` **inside the new worktree**. Open it in Codex, fill in `GOAL` and `ACCEPTANCE` in the [master prompt](prompts/master-prompt.txt), then start the persistent session there.
+
+### Preview the API request
+
+From the repository root, use Python 3.10+ to inspect the payload and estimate a sample request locally. Both commands work without a key.
 
 ```bash
 python run_astra.py --dry-run
-```
-
-Copy `templates/*.md` to the repo root when a run starts. Those files are the empty state the four roles fill in. Price a prompt before you launch:
-
-```bash
 python scripts/cost_calc.py --input 271000 --output 8000
 ```
 
-## What you get
+> [!NOTE]
+> The [API launcher](run_astra.py) sends `AGENTS.md`, the task text and a clock tool. It has no filesystem or shell connection to your checkout. For local edits and test execution, use the worktree workflow above.
 
-- `AGENTS.md` — the four-role loop, the hard limits, and the context rules. This file is the cached prefix. Keep its bytes identical across runs.
-- `TASK.md` and `tasks/` — three task shapes: ship a feature, harden tests, polish UI. `TASK.md` starts as a copy of `tasks/feature-ship.md`.
-- `templates/` — empty `PLAN`, `EVIDENCE`, `PROGRESS`, `BLOCKED`, `FOLLOWUPS`, and `PR_DESCRIPTION`. Copy them to the repo root for a run.
-- `run_astra.py` — persistent-mode launcher. Deadline `24h`, hosted clock tool, reasoning effort left unset, `background=True`. Polls every 60 seconds, estimates dollars from `response.usage`, and cancels on `--max-usd`.
-- `scripts/cost_calc.py` — price N input / cached / output tokens, warn when input exceeds 272K, and print the 271K vs 273K example.
-- `guardrails/` — pre-commit gate, 600-line diff cap, Codex config, command allowlist.
-- `scripts/setup-worktree.sh` — `git worktree add ../astra-run -b astra/<timestamp>` and install those hooks.
-- `mcp.json` — filesystem, git, fetch, Playwright, and sequential-thinking. Replace `/path/to/your/repo`.
-- `prompts/master-prompt.txt` — the opener when you drive persistent mode in Codex by hand (the ∞ button or `/persistent`). The API launcher does not need it: it sends `AGENTS.md` as `instructions` and the task file as `input`.
-- `examples/` — example output for a rate limiter on a small Express API.
+<details>
+<summary><strong>Send a paid API request</strong></summary>
 
-## File tree
+Export `OPENAI_API_KEY` in your environment. The launcher polls every 60 seconds and requests cancellation when reported usage exceeds the estimate you set. Charges can exceed that amount before usage arrives.
 
+```bash
+pip install -r requirements.txt
+python run_astra.py --task TASK.md --max-usd 25
 ```
-.
-├── .gitignore
-├── AGENTS.md
-├── LICENSE
-├── README.md
-├── README.zh-CN.md
-├── TASK.md
-├── assets/
-│   └── banner.svg
-├── examples/
-│   ├── EVIDENCE.md
-│   ├── PR_DESCRIPTION.md
-│   └── TASK.md
-├── guardrails/
-│   ├── allowlist.txt
-│   ├── codex-config.toml
-│   ├── diff-cap.sh
-│   └── pre-commit
-├── mcp.json
-├── prompts/
-│   └── master-prompt.txt
-├── requirements.txt
-├── run_astra.py
-├── scripts/
-│   ├── cost_calc.py
-│   └── setup-worktree.sh
-├── tasks/
-│   ├── feature-ship.md
-│   ├── test-hardening.md
-│   └── ui-polish.md
-└── templates/
-    ├── BLOCKED.md
-    ├── EVIDENCE.md
-    ├── FOLLOWUPS.md
-    ├── PLAN.md
-    ├── PR_DESCRIPTION.md
-    └── PROGRESS.md
-```
+
+</details>
+
+## What you review in the morning
+
+[Task brief](examples/TASK.md) → [Verification log](examples/EVIDENCE.md) → [PR description](examples/PR_DESCRIPTION.md)
+
+The Express rate limiter example shows what a reviewer should be able to check. These are illustrative results.
+
+| Acceptance check | Expected behavior |
+|---|---|
+| One IP sends a 61st POST | HTTP 429 with `Retry-After` |
+| The health endpoint receives 100 calls | HTTP 200 |
+| Another IP sends its first request | Its own 60-request allowance applies |
 
 ## The 4-role loop
 
